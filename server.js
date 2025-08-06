@@ -43,3 +43,35 @@ app.get('/roll/:num', (req,res) => {
         res.send(`<h1>So you want the ${collectibles[req.params.index].name}? For $${collectibles[req.params.index].price}, it can be yours!</h1>`);
     console.log(req.params.index);
 });
+
+//Query Parameters
+
+app.get('/hello', (req, res) => {
+    res.send(`<h1>Hello there, ${req.query.name}! I hear you are ${req.query.age} years old!</h1>`);
+});
+
+//4. Filter Shoes by query parameters
+
+  const shoes = [
+      { name: "Birkenstocks", price: 50, type: "sandal" },
+      { name: "Air Jordans", price: 500, type: "sneaker" },
+      { name: "Air Mahomeses", price: 501, type: "sneaker" },
+      { name: "Utility Boots", price: 20, type: "boot" },
+      { name: "Velcro Sandals", price: 15, type: "sandal" },
+      { name: "Jet Boots", price: 1000, type: "boot" },
+      { name: "Fifty-Inch Heels", price: 175, type: "heel" }
+  ];
+
+  app.get('/shoes', (req,res) => {
+    let filteredShoes = shoes;
+    if (req.query.type)
+        filteredShoes = filteredShoes.filter(shoe => shoe.type === req.query.type);
+    if (req.query.minPrice)
+        filteredShoes = filteredShoes.filter(shoe => shoe.price >= req.query.minPrice);
+    if (req.query.maxPrice)
+        filteredShoes = filteredShoes.filter(shoe => shoe.price <= req.query.maxPrice);
+    res.send(filteredShoes);
+    console.log(req.query);
+  });
+
+  //remember URL - http://localhost:3000/shoes?minPrice=0&maxPrice=150
