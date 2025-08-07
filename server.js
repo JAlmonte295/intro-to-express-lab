@@ -21,13 +21,20 @@ app.get('/greetings/:username', (req,res) => {
 //2. Rolling the dice
 
 app.get('/roll/:num', (req,res) => {
-    if (isNaN(req.params.num))
+    // if (isNaN(req.params.num))
+    //     res.send('<h1>Please enter a valid positive number.</h1>');
+    // else
+    //     res.send(`<h1>You rolled a ${Math.floor(Math.random() * req.params.num)}!</h1>`);
+    // console.log(req.params.num);
+    const max = Number(req.params.num);
+    if (isNaN(max) || max <= 0) { // stop someone from enetering zero or a negative number
         res.send('<h1>Please enter a valid positive number.</h1>');
-    else
-        res.send(`<h1>You rolled a ${Math.floor(Math.random() * req.params.num)}!</h1>`);
+    }
+    const roll = Math.floor(Math.random() * (max + 1)); //better range from 0 to given number
+    res.send(`<h1>You rolled a ${roll}!</h1>`);
     console.log(req.params.num);
-
 });
+
 
 //3. I want that one!
   const collectibles = [
@@ -37,11 +44,16 @@ app.get('/roll/:num', (req,res) => {
   ];
 
   app.get('/collectibles/:index', (req,res) => {
-    if (isNaN(req.params.index) || req.params.index >= collectibles.length)
-        res.send('<h1>This item is not yet in stock. Check back soon!</h1>');
-    else
-        res.send(`<h1>So you want the ${collectibles[req.params.index].name}? For $${collectibles[req.params.index].price}, it can be yours!</h1>`);
-    console.log(req.params.index);
+    // if (isNaN(req.params.index) || req.params.index >= collectibles.length)
+    //     res.send('<h1>This item is not yet in stock. Check back soon!</h1>');
+    // else
+    //     res.send(`<h1>So you want the ${collectibles[req.params.index].name}? For $${collectibles[req.params.index].price}, it can be yours!</h1>`);
+    // console.log(req.params.index);
+    const index = Number(req.params.index);
+    if (isNaN(index) || index < 0 || index >= collectibles.length) { //avoid negative number
+        return res.send('<h1>This item is not yet in stock. Check back soon!</h1>');
+    }
+    res.send(`<h1>So you want the ${collectibles[index].name}? For $${collectibles[index].price}, it can be yours!</h1>`);
 });
 
 //Query Parameters
@@ -63,13 +75,23 @@ app.get('/hello', (req, res) => {
   ];
 
   app.get('/shoes', (req,res) => {
-    let filteredShoes = shoes;
-    if (req.query.type)
-        filteredShoes = filteredShoes.filter(shoe => shoe.type === req.query.type);
-    if (req.query.minPrice)
-        filteredShoes = filteredShoes.filter(shoe => shoe.price >= req.query.minPrice);
-    if (req.query.maxPrice)
-        filteredShoes = filteredShoes.filter(shoe => shoe.price <= req.query.maxPrice);
+    let filteredShoes = [...shoes];
+    if (req.query.type) {
+        const typeParam = req.query.type.toLowerCase(); //check for lower case
+        filteredShoes = filteredShoes.filter(shoe => shoe.type.toLowerCase() === typeParam);
+    }
+    if (req.query.minPrice) {
+        const min = Number(req.query.minPrice); //conver to number
+        if (!isNaN(min)) {
+            filteredShoes = filteredShoes.filter(shoe => shoe.price >= min);
+        }
+    }
+    if (req.query.maxPrice) {
+        const max = Number(req.query.maxPrice);
+        if (!isNaN(max)) {
+            filteredShoes = filteredShoes.filter(shoe => shoe.price <= max);
+        }
+    }
     res.send(filteredShoes);
     console.log(req.query);
   });
